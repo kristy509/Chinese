@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文學長卷 · DSE 十二篇範文總複習</title>
+<style>
+  @font-face {
+    font-family: 'KaiFallback';
+    src: local('標楷體'), local('DFKai-SB'), local('BiauKai');
+  }
+
+  :root{
+    --paper: #F2EBD9;
+    --paper-dark: #E7DCC0;
+    --ink: #2B3A55;
+    --ink-light: #4A5A78;
+    --seal: #B23A2E;
+    --seal-dark: #8C2C22;
+    --jade: #5C7A5C;
+    --jade-light: #C8D8C5;
+    --gold: #B8923A;
+    --line: rgba(43,58,85,0.18);
+    --shadow-ink: rgba(43,58,85,0.15);
+    --text-soft: #6b6557;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    background: var(--paper);
+    background-image:
+      radial-gradient(ellipse at 20% 10%, rgba(184,146,58,0.07), transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(92,122,92,0.06), transparent 50%);
+    color: var(--ink);
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  .serif{
+    font-family: "Noto Serif TC", "KaiFallback", "BiauKai", "標楷體", serif;
+  }
+
+  /* ===== texture overlay ===== */
+  .paper-texture{
+    position:fixed; inset:0; pointer-events:none; z-index:1; opacity:0.5;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(43,58,85,0.012) 0px, transparent 1px, transparent 2px),
+      repeating-linear-gradient(90deg, rgba(43,58,85,0.012) 0px, transparent 1px, transparent 2px);
+  }
+
+  /* ===== header ===== */
+  header{
+    position:relative; z-index:2;
+    padding: 56px 24px 40px;
+    text-align:center;
+  }
+  .seal-mark{
+    width:64px; height:64px; margin:0 auto 18px;
+    background: var(--seal);
+    border-radius:6px;
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:26px; font-weight:700;
+    box-shadow: 3px 3px 0 rgba(43,58,85,0.2);
+    transform: rotate(-3deg);
+    font-family: "Noto Serif TC", serif;
+  }
+  h1.title{
+    font-size: clamp(34px, 6vw, 58px);
+    margin: 0 0 8px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+  }
+  .subtitle{
+    font-size:15px;
+    color: var(--text-soft);
+    letter-spacing:0.18em;
+    margin:0;
+  }
+  .subtitle b{ color:var(--seal); font-weight:600; }
+
+  /* ===== progress strip ===== */
+  .progress-bar-wrap{
+    max-width: 720px; margin: 34px auto 0; padding: 0 24px;
+  }
+  .progress-label{
+    display:flex; justify-content:space-between; font-size:13px; color:var(--text-soft); margin-bottom:8px;
+  }
+  .progress-track{
+    height:10px; background:var(--paper-dark); border-radius:5px; overflow:hidden;
+    border:1px solid var(--line);
+  }
+  .progress-fill{
+    height:100%; background: linear-gradient(90deg, var(--jade), var(--gold));
+    border-radius:5px; transition: width 0.6s cubic-bezier(.4,1.4,.6,1);
+    width:0%;
+  }
+
+  /* ===== the scroll map (signature element) ===== */
+  .scroll-section{
+    position:relative; z-index:2;
+    padding: 64px 0 40px;
+  }
+  .scroll-title{
+    text-align:center; font-size:22px; margin-bottom:6px; letter-spacing:0.1em;
+  }
+  .scroll-hint{
+    text-align:center; font-size:13px; color:var(--text-soft); margin-bottom:36px;
+  }
+
+  .river-wrap{
+    overflow-x: auto;
+    overflow-y: visible;
+    padding: 20px 0 50px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .river-wrap::-webkit-scrollbar{ height:8px; }
+  .river-wrap::-webkit-scrollbar-thumb{ background:var(--ink-light); opacity:0.3; border-radius:4px; }
+
+  .river-svg-container{
+    min-width: 1400px;
+    height: 260px;
+    position:relative;
+    padding: 0 40px;
+  }
+
+  .era-label{
+    position:absolute;
+    top:-6px;
+    font-size:12px;
+    color: var(--text-soft);
+    letter-spacing: 0.15em;
+    white-space:nowrap;
+  }
+
+  .station{
+    position:absolute;
+    width:140px;
+    text-align:center;
+    cursor:pointer;
+    transform: translateX(-50%);
+    transition: transform 0.25s ease;
+  }
+  .station:hover{ transform: translateX(-50%) translateY(-4px); }
+  .station:focus-visible .node-circle{ outline: 3px solid var(--seal); outline-offset:3px; }
+
+  .node-circle{
+    width:56px; height:56px; border-radius:50%;
+    margin: 0 auto 10px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:700;
+    border: 2.5px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    position:relative;
+    box-shadow: 2px 2px 0 var(--shadow-ink);
+    transition: all 0.2s;
+  }
+  .station.done .node-circle{
+    background: var(--jade);
+    border-color: var(--jade);
+    color: #fff;
+  }
+  .station.current .node-circle{
+    background: var(--seal);
+    border-color: var(--seal);
+    color:#fff;
+    animation: pulse-glow 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse-glow{
+    0%,100%{ box-shadow: 2px 2px 0 var(--shadow-ink), 0 0 0 0 rgba(178,58,46,0.4); }
+    50%{ box-shadow: 2px 2px 0 var(--shadow-ink), 0 0 0 8px rgba(178,58,46,0); }
+  }
+  .node-check{ font-size:22px; }
+
+  .station-name{
+    font-size:15px; font-weight:700; line-height:1.3; color:var(--ink);
+  }
+  .station-author{
+    font-size:11px; color:var(--text-soft); margin-top:2px;
+  }
+  .station-stars{
+    margin-top:4px; font-size:11px; color:var(--gold); letter-spacing:1px; height:14px;
+  }
+
+  /* connecting river path drawn via svg below */
+
+  /* ===== legend ===== */
+  .legend{
+    display:flex; justify-content:center; gap:28px; margin-top:8px; font-size:12px; color:var(--text-soft);
+    flex-wrap:wrap; padding:0 20px;
+  }
+  .legend span{ display:inline-flex; align-items:center; gap:6px; }
+  .legend i{ width:12px; height:12px; border-radius:50%; display:inline-block; border:2px solid var(--ink); }
+  .legend i.done{ background:var(--jade); border-color:var(--jade); }
+  .legend i.current{ background:var(--seal); border-color:var(--seal); }
+  .legend i.locked{ background:var(--paper); }
+
+  /* ===== stats row ===== */
+  .stats-row{
+    max-width: 900px; margin: 10px auto 0; padding: 0 24px;
+    display:grid; grid-template-columns: repeat(4,1fr); gap:16px;
+  }
+  .stat-card{
+    background:#fff; border:1px solid var(--line); border-radius:10px;
+    padding:18px 10px; text-align:center;
+    box-shadow: 2px 2px 0 var(--shadow-ink);
+  }
+  .stat-num{ font-size:26px; font-weight:700; color:var(--seal); }
+  .stat-label{ font-size:12px; color:var(--text-soft); margin-top:4px; }
+
+  /* ===== practice modal ===== */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(43,58,85,0.55);
+    display:none; align-items:center; justify-content:center;
+    z-index:100; padding:20px;
+    backdrop-filter: blur(2px);
+  }
+  .modal-overlay.open{ display:flex; }
+  .modal-box{
+    background: var(--paper);
+    border-radius:14px;
+    max-width: 720px; width:100%;
+    max-height: 88vh; overflow-y:auto;
+    padding: 32px;
+    position:relative;
+    box-shadow: 0 20px 60px rgba(43,58,85,0.3);
+    border: 1px solid var(--line);
+  }
+  .modal-close{
+    position:absolute; top:18px; right:18px;
+    width:34px; height:34px; border-radius:50%;
+    background:transparent; border:1.5px solid var(--ink);
+    font-size:16px; cursor:pointer; color:var(--ink);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .modal-close:hover{ background:var(--ink); color:#fff; }
+
+  .modal-header{ margin-bottom:6px; padding-right:40px;}
+  .modal-header .era-tag{
+    display:inline-block; font-size:11px; background:var(--ink); color:var(--paper);
+    padding:3px 10px; border-radius:12px; letter-spacing:0.1em; margin-bottom:10px;
+  }
+  .modal-header h2{ margin:0 0 4px; font-size:28px; }
+  .modal-header .author-line{ font-size:13px; color:var(--text-soft); }
+
+  .game-tabs{
+    display:flex; gap:8px; margin: 22px 0 18px; border-bottom: 1px solid var(--line); padding-bottom:0;
+    overflow-x:auto;
+  }
+  .game-tab{
+    background:none; border:none; font-size:14px; color:var(--text-soft);
+    padding:8px 4px; cursor:pointer; white-space:nowrap;
+    border-bottom: 2.5px solid transparent;
+    font-family:inherit;
+  }
+  .game-tab.active{ color:var(--seal); border-bottom-color:var(--seal); font-weight:700; }
+
+  .game-panel{ display:none; min-height: 260px; }
+  .game-panel.active{ display:block; animation: fadein 0.25s ease; }
+  @keyframes fadein{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+  /* flashcard game */
+  .flash-area{ text-align:center; padding: 20px 0; }
+  .flash-progress{ font-size:12px; color:var(--text-soft); margin-bottom:14px; }
+  .flashcard{
+    background:#fff; border:1.5px solid var(--line); border-radius:14px;
+    padding: 34px 20px; min-height:140px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:19px; line-height:1.6; cursor:pointer;
+    box-shadow: 3px 3px 0 var(--shadow-ink);
+    user-select:none;
+    transition: transform 0.15s;
+  }
+  .flashcard:active{ transform: scale(0.98); }
+  .flashcard .answer{ color:var(--seal); font-weight:700; display:none; }
+  .flashcard.flipped .question{ display:none; }
+  .flashcard.flipped .answer{ display:block; }
+  .flash-controls{ display:flex; justify-content:center; gap:12px; margin-top:18px; }
+  .flash-btn{
+    border:1.5px solid var(--ink); background:#fff; color:var(--ink);
+    padding:10px 22px; border-radius:8px; font-size:14px; cursor:pointer;
+    font-family:inherit; font-weight:700;
+  }
+  .flash-btn.know{ border-color:var(--jade); color:var(--jade); }
+  .flash-btn.again{ border-color:var(--seal); color:var(--seal); }
+  .flash-btn:hover{ filter:brightness(0.95); }
+  .flash-hint{ font-size:12px; color:var(--text-soft); margin-top:10px; }
+
+  /* fill blank game */
+  .fb-sentence{
+    font-size:18px; line-height:2.2; background:#fff; border:1.5px solid var(--line);
+    border-radius:12px; padding:24px; margin-bottom:18px; box-shadow: 3px 3px 0 var(--shadow-ink);
+  }
+  .fb-input{
+    border:none; border-bottom:2px solid var(--seal); background:transparent;
+    width:64px; text-align:center; font-size:18px; font-family:inherit; color:var(--ink);
+    outline:none; padding:2px 4px;
+  }
+  .fb-input.correct{ border-bottom-color:var(--jade); color:var(--jade); font-weight:700; }
+  .fb-input.wrong{ border-bottom-color:var(--seal); color:var(--seal); }
+  .fb-actions{ display:flex; gap:10px; justify-content:center; margin-top:14px;}
+  .fb-feedback{ text-align:center; font-size:14px; margin-top:12px; min-height:20px; }
+  .fb-feedback.ok{ color:var(--jade); }
+  .fb-feedback.bad{ color:var(--seal); }
+
+  /* multiple choice quiz */
+  .quiz-q{ font-size:16px; margin-bottom:16px; line-height:1.6; }
+  .quiz-progress{ font-size:12px; color:var(--text-soft); margin-bottom:10px; }
+  .quiz-options{ display:flex; flex-direction:column; gap:10px; }
+  .quiz-opt{
+    text-align:left; background:#fff; border:1.5px solid var(--line); border-radius:10px;
+    padding:13px 16px; cursor:pointer; font-size:14.5px; font-family:inherit; color:var(--ink);
+    transition: all 0.15s;
+  }
+  .quiz-opt:hover{ border-color:var(--ink); }
+  .quiz-opt.correct{ background:var(--jade-light); border-color:var(--jade); color:var(--jade); font-weight:700; }
+  .quiz-opt.wrong{ background:#f5e0de; border-color:var(--seal); color:var(--seal-dark); }
+  .quiz-explain{
+    margin-top:14px; font-size:13px; color:var(--text-soft); background:var(--paper-dark);
+    border-radius:8px; padding:12px 14px; display:none; line-height:1.6;
+  }
+  .quiz-explain.show{ display:block; }
+  .quiz-next{ margin-top:16px; }
+
+  /* matching game */
+  .match-grid{ display:grid; grid-template-columns:1fr 1fr; gap: 22px 14px; }
+  .match-col-title{ font-size:12px; color:var(--text-soft); margin-bottom:8px; text-align:center; }
+  .match-item{
+    background:#fff; border:1.5px solid var(--line); border-radius:8px;
+    padding:11px 10px; font-size:13.5px; cursor:pointer; text-align:center;
+    margin-bottom:10px; transition:all 0.15s;
+  }
+  .match-item.selected{ border-color:var(--ink); background:var(--paper-dark); }
+  .match-item.matched{ border-color:var(--jade); background:var(--jade-light); color:var(--jade); cursor:default; }
+  .match-item.shake{ animation: shake 0.3s; border-color:var(--seal); }
+  @keyframes shake{ 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+
+  .game-done-banner{
+    text-align:center; padding: 30px 10px;
+  }
+  .game-done-banner .big-check{ font-size:48px; color:var(--jade); margin-bottom:10px; }
+  .game-done-banner p{ color:var(--text-soft); font-size:14px; }
+  .game-done-banner button{
+    margin-top:14px; background:var(--seal); color:#fff; border:none; border-radius:8px;
+    padding:12px 28px; font-size:14px; cursor:pointer; font-family:inherit; font-weight:700;
+  }
+
+  /* mastery stars at top of modal */
+  .mastery-row{ display:flex; align-items:center; gap:8px; margin: 14px 0 0; font-size:13px; color:var(--text-soft); }
+  .mastery-stars{ color:var(--gold); letter-spacing:2px; font-size:16px; }
+
+  /* toast */
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:var(--paper); padding:13px 24px; border-radius:30px;
+    font-size:14px; z-index:200; opacity:0; pointer-events:none; transition: all 0.3s;
+    box-shadow:0 8px 24px rgba(0,0,0,0.2);
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  footer{
+    text-align:center; padding: 30px 20px 50px; font-size:12px; color:var(--text-soft);
+    position:relative; z-index:2;
+  }
+
+  @media (max-width:600px){
+    .stats-row{ grid-template-columns:repeat(2,1fr); }
+    .modal-box{ padding:22px; }
+    .match-grid{ gap:14px 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="paper-texture"></div>
+
+<header>
+  <div class="seal-mark serif">學</div>
+  <h1 class="title serif">文學長卷</h1>
+  <p class="subtitle">DSE 中國語文 · 十二篇範文 <b>總複習</b> 平台</p>
+</header>
+
+<div class="progress-bar-wrap">
+  <div class="progress-label">
+    <span>整體進度</span>
+    <span id="progressText">0 / 12 篇已掌握</span>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+
+<div class="stats-row">
+  <div class="stat-card"><div class="stat-num" id="statStreak">0</div><div class="stat-label">連續登入天數</div></div>
+  <div class="stat-card"><div class="stat-num" id="statStars">0</div><div class="stat-label">累積星星</div></div>
+  <div class="stat-card"><div class="stat-num" id="statGames">0</div><div class="stat-label">完成練習次數</div></div>
+  <div class="stat-card"><div class="stat-num" id="statBest">—</div><div class="stat-label">最拿手篇章</div></div>
+</div>
+
+<section class="scroll-section">
+  <h2 class="scroll-title serif">沿時光長河，走遍十二篇</h2>
+  <p class="scroll-hint">← 左右滑動瀏覽 → 　點選驛站開始練習</p>
+
+  <div class="river-wrap">
+    <div class="river-svg-container" id="riverContainer">
+      <svg id="riverSvg" width="1400" height="190" style="position:absolute; top:36px; left:0; z-index:0;">
+        <path id="riverPath" d="" stroke="#8C7A52" stroke-width="3" stroke-dasharray="1 10" stroke-linecap="round" fill="none" opacity="0.55"/>
+      </svg>
+      <!-- stations injected by JS -->
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><i class="locked"></i>未開始</span>
+    <span><i class="current"></i>進行中</span>
+    <span><i class="done"></i>已掌握</span>
+  </div>
+</section>
+
+<footer>
+  為 Band 3 學校高中中文課設計 · 進度自動儲存在此瀏覽器
+</footer>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose" aria-label="關閉">✕</button>
+    <div class="modal-header">
+      <span class="era-tag" id="modalEra"></span>
+      <h2 class="serif" id="modalTitle"></h2>
+      <div class="author-line" id="modalAuthor"></div>
+      <div class="mastery-row">
+        掌握度：<span class="mastery-stars" id="modalStars">☆☆☆</span>
+      </div>
+    </div>
+
+    <div class="game-tabs" id="gameTabs"></div>
+    <div id="gamePanelsWrap"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   DATA: twelve set texts with practice content
+   ============================================================ */
+const TEXTS = [
+  {
+    id:"shi", era:"先秦 · 詩經/楚辭", title:"詩三首", author:"關雎・蒹葭・氓",
+    flash:[
+      ["「關關雎鳩」中「關關」是甚麼意思？","狀聲詞，模擬雎鳩的叫聲"],
+      ["《蒹葭》中「溯洄從之，道阻且長」的「溯洄」指甚麼？","逆流而上"],
+      ["《氓》中女主角婚後的生活態度可用哪四字概括？","靜言思之"],
+      ["「窈窕淑女，君子好逑」中「窈窕」形容甚麼？","女子嫻靜美好的樣子"],
+      ["《詩經》的表現手法有哪三種？","賦、比、興"],
+    ],
+    fill:[
+      ["關關雎鳩，在河之____。","洲"],
+      ["蒹葭蒼蒼，____為霜。","白露"],
+      ["桑之未落，其葉____。","沃若"],
+      ["靜言思之，____自悼。","躬"],
+    ],
+    quiz:[
+      {q:"《關雎》主要運用了哪種表現手法帶出主題？", opts:["賦","比","興","誇飾"], correct:2, explain:"《關雎》以雎鳩和鳴起興，引出男子對淑女的思慕，屬於「興」的手法。"},
+      {q:"《氓》一詩中，女子被遺棄後的心情可概括為？", opts:["憤怒報復","怨悔交織但保持自尊","完全絕望","毫不在意"], correct:1, explain:"女子對氓的薄情既感怨恨悔恨，但結尾「反是不思，亦已焉哉」表現出自尊與決絕。"},
+    ],
+    match:[
+      ["關關雎鳩","在河之洲"],
+      ["蒹葭蒼蒼","白露為霜"],
+      ["桑之未落","其葉沃若"],
+      ["乘彼垝垣","以望復關"],
+    ]
+  },
+  {
+    id:"yueyang", era:"北宋 · 散文", title:"岳陽樓記", author:"范仲淹",
+    flash:[
+      ["「先天下之憂而憂」的下一句是？","後天下之樂而樂"],
+      ["范仲淹寫此記的緣由是甚麼？","應滕子京之邀，為重修岳陽樓作記"],
+      ["「霪雨霏霏，連月不開」描寫的是哪種天氣下的洞庭湖景象？","陰雨天氣"],
+      ["「不以物喜，不以己悲」表現古仁人怎樣的胸懷？","不受外物和個人得失影響情緒的曠達胸襟"],
+      ["全文的主旨句是哪一句？","先天下之憂而憂，後天下之樂而樂"],
+    ],
+    fill:[
+      ["銜遠山，____江，浩浩湯湯，橫無際涯。","吞長"],
+      ["居廟堂之高則憂其民，處江湖之遠則____。","憂其君"],
+      ["不以物喜，____。","不以己悲"],
+      ["微斯人，____？","吾誰與歸"],
+    ],
+    quiz:[
+      {q:"范仲淹認為「古仁人之心」與「遷客騷人」最大的分別在於？", opts:["遊歷的地方不同","不受個人得失與外物影響而常懷憂國憂民之心","文采高低不同","官職大小不同"], correct:1, explain:"遷客騷人因景而悲喜，古仁人則「不以物喜，不以己悲」，以天下為念。"},
+      {q:"文中描寫「春和景明」的一段，主要襯托哪種情懷？", opts:["憂愁悲傷","心曠神怡，寵辱偕忘","思鄉懷舊","壯志未酬"], correct:1, explain:"晴朗之景使遷客騷人「心曠神怡，寵辱偕忘」，與陰雨之景的「去國懷鄉」形成對比。"},
+    ],
+    match:[
+      ["銜遠山","吞長江"],
+      ["居廟堂之高","則憂其民"],
+      ["處江湖之遠","則憂其君"],
+      ["不以物喜","不以己悲"],
+    ]
+  },
+  {
+    id:"lunren", era:"先秦 · 論語/孟子", title:"論仁、論孝、論君子", author:"孔子、孟子",
+    flash:[
+      ["「仁」的核心精神可用哪兩字概括？","愛人"],
+      ["孔子說「君子喻於義」，小人則喻於甚麼？","利"],
+      ["「父母在，不遠遊」後一句是？","遊必有方"],
+      ["「克己復禮為仁」是誰的說法？","孔子"],
+      ["君子「三戒」指的是甚麼？","戒色、戒鬥、戒得"],
+    ],
+    fill:[
+      ["弟子入則孝，出則____。","弟"],
+      ["君子坦蕩蕩，____常戚戚。","小人"],
+      ["父母之年，不可不知也：一則以喜，____。","一則以懼"],
+      ["君子喻於義，____。","小人喻於利"],
+    ],
+    quiz:[
+      {q:"孔子認為「孝」不應只停留在哪個層面？", opts:["經濟供養","情感尊重","只供養而無敬意","以上皆是"], correct:2, explain:"孔子說「今之孝者，是謂能養。至於犬馬，皆能有養；不敬，何以別乎？」強調孝須有敬意。"},
+      {q:"「君子」與「小人」最根本的分別在於？", opts:["財富多寡","學識高低","價值取向（義利之辨）","年齡大小"], correct:2, explain:"君子重義，小人重利，這是判別君子與小人的核心標準。"},
+    ],
+    match:[
+      ["君子坦蕩蕩","小人常戚戚"],
+      ["君子喻於義","小人喻於利"],
+      ["父母在","不遠遊"],
+      ["克己復禮","為仁"],
+    ]
+  },
+  {
+    id:"yuwo", era:"先秦 · 孟子", title:"魚我所欲也", author:"孟子",
+    flash:[
+      ["「魚」與「熊掌」分別比喻甚麼？","魚比喻生命，熊掌比喻義"],
+      ["孟子認為人皆有「不忍人之心」，本文則談的是甚麼「心」？","羞惡之心"],
+      ["「捨生取義」出自本文哪一句的概括？","二者不可得兼，捨生而取義者也"],
+      ["「呼爾而與之」中「呼爾」形容甚麼？","輕蔑斥責的態度"],
+      ["孟子用甚麼論證方法帶出「捨生取義」的主旨？","設喻論證（以魚與熊掌作比喻）"],
+    ],
+    fill:[
+      ["生，亦我所欲也；____，亦我所欲也。","義"],
+      ["二者不可得兼，____而取義者也。","捨生"],
+      ["一簞食，一豆羹，得之則生，____則死。","弗得"],
+      ["是亦不可以____乎？此之謂失其本心。","已"],
+    ],
+    quiz:[
+      {q:"孟子舉「一簞食，一豆羹」的例子，主要說明甚麼道理？", opts:["飲食的重要性","即使是乞丐也有羞惡之心，重視義過於生命","貧窮的可怕","施捨者應有禮貌"], correct:1, explain:"連路人、乞丐都不願接受帶侮辱性的施捨，可見「羞惡之心，人皆有之」。"},
+      {q:"本文「萬鍾則不辯禮義而受之」批評的是甚麼現象？", opts:["貪圖富貴而喪失本心","樂於助人","謙虛禮讓","勤儉節約"], correct:0, explain:"孟子批評有人為了萬鍾的厚祿而不顧禮義，認為這是喪失了「本心」。"},
+    ],
+    match:[
+      ["魚","生命"],
+      ["熊掌","義"],
+      ["一簞食","一豆羹"],
+      ["萬鍾","不辯禮義而受之"],
+    ]
+  },
+  {
+    id:"quanxue", era:"先秦 · 荀子", title:"勸學", author:"荀子",
+    flash:[
+      ["「青，取之於藍，而青於藍」說明甚麼道理？","學習可以使人超越本來的條件，後天努力能勝過先天"],
+      ["「鍥而不捨，金石可鏤」強調學習要有甚麼態度？","堅持不懈"],
+      ["「君子生非異也，善假於物也」中「善假於物」指甚麼？","善於借助外物（學習）來提升自己"],
+      ["荀子用「蚓無爪牙之利」對比甚麼？","蟹六跪而二螯，卻心浮躁不能用心專一"],
+      ["全文的中心論點是甚麼？","學不可以已"],
+    ],
+    fill:[
+      ["青，取之於藍，而____於藍。","青"],
+      ["故木受繩則直，____則利。","金就礪"],
+      ["積土成山，____興焉。","風雨"],
+      ["鍥而不捨，____可鏤。","金石"],
+    ],
+    quiz:[
+      {q:"荀子以「假輿馬者，非利足也，而致千里」說明甚麼？", opts:["騎馬比走路快","君子善於借助外物以彌補自身不足","馬比人優勝","旅行的重要"], correct:1, explain:"荀子藉輿馬、舟楫等比喻，說明君子並非天生異於常人，而是善於利用外物來提升自己。"},
+      {q:"「蚓無爪牙之利，筋骨之強」一段主要強調學習應有甚麼態度？", opts:["用心專一、堅持不懈","講求天賦","注重外表","重視速度"], correct:0, explain:"蚯蚓條件雖差卻能用心一也，蟹條件雖優卻浮躁不專，藉此說明學習貴乎專一與恆心。"},
+    ],
+    match:[
+      ["青，取之於藍","而青於藍"],
+      ["冰，水為之","而寒於水"],
+      ["鍥而舍之","朽木不折"],
+      ["鍥而不捨","金石可鏤"],
+    ]
+  },
+  {
+    id:"lianpo", era:"西漢 · 史傳", title:"廉頗藺相如列傳", author:"司馬遷",
+    flash:[
+      ["藺相如「完璧歸趙」中「完璧」指甚麼？","使和氏璧完整無缺地歸還趙國"],
+      ["「負荊請罪」這成語出自哪位人物的行為？","廉頗"],
+      ["藺相如說「先國家之急而後私仇也」，表現他怎樣的胸襟？","以國家利益為重，不計較個人恩怨"],
+      ["「澠池之會」中藺相如逼秦王做了甚麼？","擊缶"],
+      ["司馬遷透過本傳塑造藺相如的甚麼形象？","智勇雙全、顧全大局"],
+    ],
+    fill:[
+      ["______，請以咸陽為趙王壽。","趙王竊聞秦王善為秦聲"],
+      ["相如雖駑，獨畏廉將軍哉？顧吾念之，____。","強秦之所以不敢加兵於趙者，徒以吾兩人在也"],
+      ["________，而負趙，趙豈敢留璧而得罪於大王乎？","臣誠恐見欺於王"],
+      ["鄙賤之人，____，臣等不肖，請辭去。","不知將軍寬之至此也"],
+    ],
+    quiz:[
+      {q:"藺相如為何在朝廷上多次避讓廉頗？", opts:["膽小怕事","以國家安危為重，不欲將相不和予秦國可乘之機","地位不如廉頗","討好廉頗"], correct:1, explain:"藺相如解釋「強秦之所以不敢加兵於趙者，徒以吾兩人在也」，可見其顧全大局的胸襟。"},
+      {q:"「完璧歸趙」一事最能表現藺相如的甚麼特質？", opts:["勇猛善戰","機智勇敢、隨機應變","貪圖富貴","謹小慎微"], correct:1, explain:"藺相如在強秦威逼下，憑機智及膽識成功保全和氏璧及國家尊嚴。"},
+    ],
+    match:[
+      ["完璧歸趙","藺相如"],
+      ["負荊請罪","廉頗"],
+      ["澠池之會","逼秦王擊缶"],
+      ["先國家之急","而後私仇也"],
+    ]
+  },
+  {
+    id:"xishan", era:"中唐 · 散文", title:"始得西山宴遊記", author:"柳宗元",
+    flash:[
+      ["柳宗元寫此文時的處境是甚麼？","被貶為永州司馬，心情抑鬱"],
+      ["「然後知是山之特出，不與培塿為類」中，西山比喻甚麼？","作者卓然不群、超脫塵俗的人格"],
+      ["「心凝形釋，與萬化冥合」表現作者怎樣的境界？","物我合一、忘卻自我的精神境界"],
+      ["本文titled「始得」，「始得」二字有何作用？","點明這是作者真正開始領略山水之樂、自我超越的起點"],
+      ["作者遊西山前「恆惴慄」，遊西山後心情有何轉變？","由抑鬱不安轉為心境開闊、物我兩忘"],
+    ],
+    fill:[
+      ["自余為僇人，居是州，____。","恆惴慄"],
+      ["____，到則披草而坐，傾壺而醉。","上高山，入深林，窮迴溪"],
+      ["然後知吾嚮之未始遊，____。","遊於是乎始"],
+      ["心凝形釋，____。","與萬化冥合"],
+    ],
+    quiz:[
+      {q:"柳宗元在遊西山之前「施施而行，漫漫而遊」，反映他怎樣的心態？", opts:["興致勃勃","以遊覽排遣貶謫的鬱悶，卻未能真正超脫","熱愛大自然","刻意尋找美景"], correct:1, explain:"作者借遊覽消解愁緒，但這只是消極的排遣，尚未達到真正的精神超越。"},
+      {q:"作者認為「始得西山」之遊與從前的遊覽有何根本不同？", opts:["路程更遠","西山風景特別美麗","這次達到物我合一、心靈真正解脫的境界","花費的時間較長"], correct:2, explain:"作者透過與西山的「冥合」，達到忘卻形骸、超越自我的精神境界，故說「遊於是乎始」。"},
+    ],
+    match:[
+      ["自余為僇人","恆惴慄"],
+      ["然後知是山之特出","不與培塿為類"],
+      ["心凝形釋","與萬化冥合"],
+      ["心凝形釋","與萬化冥合"],
+    ]
+  },
+  {
+    id:"chushi", era:"三國 · 表文", title:"出師表", author:"諸葛亮",
+    flash:[
+      ["諸葛亮上表的目的是甚麼？","勸勉後主劉禪修明政治，並表明北伐決心"],
+      ["「鞠躬盡瘁，死而後已」雖非本文原句，但表現的精神與本文哪句相近？","臣本布衣，躬耕於南陽……由是感激，遂許先帝以驅馳"],
+      ["諸葛亮建議後主「親賢臣，遠小人」的原因是甚麼？","此先漢所以興隆，後漢所以傾頹"],
+      ["「三顧茅廬」的典故出自本文哪一句？","三顧臣於草廬之中"],
+      ["全文貫穿的情感基調是甚麼？","忠誠懇切、感激圖報"],
+    ],
+    fill:[
+      ["親賢臣，遠小人，____；親小人，遠賢臣，此後漢所以傾頹也。","此先漢所以興隆也"],
+      ["先帝不以臣卑鄙，猥自枉屈，____。","三顧臣於草廬之中"],
+      ["受命以來，____，恐託付不效，以傷先帝之明。","夙夜憂歎"],
+      ["____，死而後已，鞠躬盡力。","蓋追先帝之殊遇"],
+    ],
+    quiz:[
+      {q:"諸葛亮在表中多次提及「先帝」，其用意何在？", opts:["炫耀自己與先帝的關係","以先帝遺志及知遇之恩勉勵後主，並表明自己北伐的決心","批評後主無能","懷念過去"], correct:1, explain:"諸葛亮藉先帝創業之艱及對自己的知遇之恩，激勵後主勵精圖治，同時表明自己北伐是為報答先帝。"},
+      {q:"「親賢臣，遠小人」一段運用了甚麼論證方法？", opts:["舉例論證","對比論證（前漢興隆、後漢傾頹的對比）","比喻論證","因果論證"], correct:1, explain:"諸葛亮以前漢興隆與後漢傾頹作對比，論證親賢遠佞對國家治亂的重要性。"},
+    ],
+    match:[
+      ["親賢臣","遠小人"],
+      ["三顧臣於","草廬之中"],
+      ["鞠躬盡力","死而後已"],
+      ["受任於敗軍之際","奉命於危難之間"],
+    ]
+  },
+  {
+    id:"ci3", era:"唐宋 · 詞", title:"詞三首", author:"蘇軾・李清照・辛棄疾",
+    flash:[
+      ["蘇軾《念奴嬌．赤壁懷古》中「大江東去」一句營造怎樣的氣勢？","雄渾豪邁、氣象壯闊"],
+      ["李清照《聲聲慢》開首疊字「尋尋覓覓，冷冷清清」表現怎樣的心境？","孤獨淒清、若有所失"],
+      ["辛棄疾《青玉案．元夕》中「那人卻在，燈火闌珊處」常用來比喻甚麼？","不慕世俗繁華，堅守自我的人格境界"],
+      ["「人生如夢，一尊還酹江月」表現蘇軾怎樣的人生態度？","曠達超脫，以豁達之心面對人生失意"],
+      ["三首詞分別屬於哪些詞派風格？","蘇軾豪放、李清照婉約、辛棄疾豪放（兼具婉約筆法）"],
+    ],
+    fill:[
+      ["大江東去，____，千古風流人物。","浪淘盡"],
+      ["尋尋覓覓，____，淒淒慘慘戚戚。","冷冷清清"],
+      ["眾裏尋他千百度，驀然回首，那人卻在，____。","燈火闌珊處"],
+      ["人生如夢，____。","一尊還酹江月"],
+    ],
+    quiz:[
+      {q:"《聲聲慢》中連用七組疊字，主要作用是甚麼？", opts:["增加文字的音樂美","層層遞進，渲染詞人孤寂愁苦的心境","純粹修辭技巧","表現詞人歡愉心情"], correct:1, explain:"七組疊字由外在動作到內心感受層層深入，極力渲染李清照晚年孤苦淒涼的心境。"},
+      {q:"《青玉案．元夕》以「眾裏尋他千百度」的情節寄託了辛棄疾怎樣的情懷？", opts:["單純的愛情故事","不慕繁華、堅守高潔志節的自我寫照","對元宵燈會的描寫","懷念故友"], correct:1, explain:"全詞以元夕的繁華熱鬧反襯「那人」獨在燈火闌珊處，寄託詞人不同流俗、堅守自我的人格理想。"},
+    ],
+    match:[
+      ["大江東去","浪淘盡，千古風流人物"],
+      ["尋尋覓覓","冷冷清清"],
+      ["眾裏尋他千百度","驀然回首"],
+      ["人生如夢","一尊還酹江月"],
+    ]
+  },
+  {
+    id:"xiaoyao", era:"戰國 · 道家散文", title:"逍遙遊（節錄）", author:"莊子",
+    flash:[
+      ["惠子認為大瓠「無用」的原因是甚麼？","盛水不堅固，剖開作瓢又太大無處容納"],
+      ["莊子以甚麼例子說明「用大」的道理？","不龜手之藥"],
+      ["「無用之用」的概念主要透過哪兩種事物帶出？","樗樹、狸狌與斄牛"],
+      ["「彷徨乎無為其側，逍遙乎寢臥其下」描寫的是甚麼樹？","樗樹"],
+      ["本文主旨是甚麼？","說明「無用之用」的道理，指出衝破思想枷鎖才能達到逍遙的境界"],
+    ],
+    fill:[
+      ["非不呺然大也，吾為其無用而____之。","掊"],
+      ["何不慮以為大樽而____於江湖？","浮"],
+      ["子獨不見____乎？","狸狌"],
+      ["無所可用，____困苦哉？","安所"],
+    ],
+    quiz:[
+      {q:"莊子認為惠子「拙於用大」，主要因為惠子怎樣看待事物？", opts:["惠子過於謹慎","惠子只懂從固有、狹隘的角度判斷事物的用處","惠子缺乏知識","惠子過於慷慨"], correct:1, explain:"莊子認為惠子只懂得器物層面的「小用」，未能像莊子般以廣闊的視野看待事物的「大用」。"},
+      {q:"狸狌與斄牛的對比主要說明甚麼道理？", opts:["動物大小決定能力高低","看似「有用」者反招禍害，「無用」者反能保全自己（無用之用）","狸狌比斄牛優勝","斄牛應該學習捕鼠"], correct:1, explain:"狸狌雖小而靈巧捕鼠，卻易墮陷阱身亡；斄牛雖大而無法捕鼠，卻因此保全性命，體現「無用之用」的道理。"},
+    ],
+    match:[
+      ["大瓠之種","盛水不堅，作瓢太大"],
+      ["不龜手之藥","用法不同，結果迥異"],
+      ["狸狌","小而有用，易墮陷阱"],
+      ["斄牛","大而無用，反得保全"],
+    ]
+  },
+  {
+    id:"shishuo", era:"中唐 · 議論文", title:"師說", author:"韓愈",
+    flash:[
+      ["韓愈為何要寫《師說》？","針對當時士大夫恥於從師的風氣而發"],
+      ["「道之所存，師之所存也」說明擇師的標準是甚麼？","只問道之有無，不論身分、年齡"],
+      ["「弟子不必不如師，師不必賢於弟子」說明甚麼道理？","師生關係應以「聞道有先後，術業有專攻」為本，不必拘泥長幼尊卑"],
+      ["文中以「巫醫樂師百工之人」對比甚麼現象？","士大夫之族恥於相師的可笑"],
+      ["全文的中心論點是甚麼？","學者必有師，從師學習應不分貴賤長少，重點在於「道之所存」"],
+    ],
+    fill:[
+      ["師者，____也。","所以傳道、受業、解惑也"],
+      ["是故弟子不必不如師，____。","師不必賢於弟子"],
+      ["聞道有先後，____，如是而已。","術業有專攻"],
+      ["____，惑矣！","小學而大遺"],
+    ],
+    quiz:[
+      {q:"韓愈批評「士大夫之族」恥於從師，主要透過甚麼論證手法？", opts:["舉例論證與對比論證（古之聖人與今之眾人對比）","比喻論證","因果論證","類比論證"], correct:0, explain:"韓愈以「古之聖人」從師而問與「今之眾人」恥學於師作對比，又舉「巫醫樂師百工之人」為例，反襯士大夫的可笑。"},
+      {q:"「道之所存，師之所存也」反映韓愈怎樣的師道觀？", opts:["只有年長者才能為師","擇師應以「道」的有無為準則，不應計較身分地位","老師必須是官員","學生不應質疑老師"], correct:1, explain:"韓愈主張只要有「道」，不論其貴賤長少，皆可為師，打破了當時拘泥身分的擇師觀念。"},
+    ],
+    match:[
+      ["師者","所以傳道、受業、解惑也"],
+      ["道之所存","師之所存也"],
+      ["聞道有先後","術業有專攻"],
+      ["小學而大遺","吾未見其明也"],
+    ]
+  },
+  {
+    id:"liuguo", era:"北宋 · 史論", title:"六國論", author:"蘇洵",
+    flash:[
+      ["蘇洵認為六國滅亡的根本原因是甚麼？","弊在賂秦"],
+      ["「賂秦而力虧，破滅之道也」是文章的甚麼？","中心論點之一"],
+      ["「以地事秦，猶抱薪救火」運用了甚麼論證方法？","比喻論證"],
+      ["蘇洵寫《六國論》的真正用意是甚麼？","借古諷今，諷諫北宋朝廷不應賄賂遼、夏以求苟安"],
+      ["不賂秦的國家（齊、燕、趙）滅亡的原因分別是甚麼？","齊國附於秦而不助五國；燕國以荊卿為計；趙國牧以讒誅、用武不終"],
+    ],
+    fill:[
+      ["六國破滅，____，弊在賂秦。","非兵不利，戰不善"],
+      ["以地事秦，猶抱薪救火，____。","薪不盡，火不滅"],
+      ["為國者無使為積威之所____哉！","劫"],
+      ["苟以天下之大，下而從六國破亡之____，是又在六國下矣。","故事"],
+    ],
+    quiz:[
+      {q:"蘇洵提出「六國破滅，弊在賂秦」，這屬於全文的甚麼角色？", opts:["反面論點，後文會推翻","全文的中心論點，後文逐層論證","次要論點","僅是舉例"], correct:1, explain:"此句開門見山地點出中心論點，其後分述賂秦及未賂秦兩類國家滅亡的原因，均扣緊此論點。"},
+      {q:"蘇洵寫作《六國論》的真正目的是？", opts:["純粹研究歷史","借六國因賂秦而亡的教訓，諷諫北宋勿賄賂外族以求和", "讚揚六國的外交手腕","批評秦國的侵略行為"], correct:1, explain:"蘇洵身處北宋對遼、西夏歲幣求和的背景，借古喻今，警惕當朝者勿重蹈六國覆轍。"},
+    ],
+    match:[
+      ["六國破滅","弊在賂秦"],
+      ["以地事秦","猶抱薪救火"],
+      ["燕雖小國而後亡","斯用兵之效也"],
+      ["為國者","無使為積威之所劫哉"],
+    ]
+  },
+];
+
+/* ============================================================
+   STATE: progress persisted in localStorage
+   ============================================================ */
+const STORAGE_KEY = "wenxue_changjuan_progress_v1";
+
+// Detect whether localStorage is actually usable (it throws on some
+// browsers/contexts when opened directly as a file:// page).
+const STORAGE_AVAILABLE = (function(){
+  try{
+    const testKey = "__storage_test__";
+    window.localStorage.setItem(testKey, "1");
+    window.localStorage.removeItem(testKey);
+    return true;
+  }catch(e){
+    return false;
+  }
+})();
+
+function loadState(){
+  if(STORAGE_AVAILABLE){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw) return JSON.parse(raw);
+    }catch(e){}
+  }
+  return {
+    mastery: {},       // id -> 0..3 stars
+    gamesDone: 0,
+    lastVisit: null,
+    streak: 0,
+  };
+}
+function saveState(){
+  if(!STORAGE_AVAILABLE) return;
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }catch(e){}
+}
+
+let state = loadState();
+
+// streak calc
+(function updateStreak(){
+  const today = new Date().toDateString();
+  if(state.lastVisit === today){
+    // same day, no change
+  } else {
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    if(state.lastVisit === yesterday){
+      state.streak = (state.streak||0) + 1;
+    } else if(state.lastVisit){
+      state.streak = 1;
+    } else {
+      state.streak = 1;
+    }
+    state.lastVisit = today;
+    saveState();
+  }
+})();
+
+/* ============================================================
+   RENDER: river map
+   ============================================================ */
+const riverContainer = document.getElementById('riverContainer');
+const riverSvg = document.getElementById('riverSvg');
+const riverPath = document.getElementById('riverPath');
+
+const N = TEXTS.length;
+const spacing = 1300 / (N - 1);
+const startX = 50;
+const positions = TEXTS.map((t,i)=>{
+  const x = startX + i*spacing;
+  const y = 60 + (i%2===0 ? 0 : 46) + Math.sin(i*0.9)*8;
+  return {x,y};
+});
+
+function masteryStars(id){ return state.mastery[id] || 0; }
+function starString(n){
+  let s = "";
+  for(let i=0;i<3;i++) s += (i<n ? "★" : "☆");
+  return s;
+}
+
+function statusOf(id){
+  const m = masteryStars(id);
+  if(m >= 3) return "done";
+  if(m > 0) return "current";
+  return "locked";
+}
+
+function renderRiver(){
+  // path through points
+  let d = `M ${positions[0].x+20} ${positions[0].y+28}`;
+  for(let i=1;i<positions.length;i++){
+    const prev = positions[i-1], cur = positions[i];
+    const midX = (prev.x+cur.x)/2 + 20;
+    d += ` Q ${midX} ${prev.y+28+ (cur.y-prev.y)/2}, ${cur.x+20} ${cur.y+28}`;
+  }
+  riverPath.setAttribute('d', d);
+
+  // remove old station nodes
+  riverContainer.querySelectorAll('.station').forEach(n=>n.remove());
+
+  TEXTS.forEach((t, i)=>{
+    const pos = positions[i];
+    const st = statusOf(t.id);
+    const div = document.createElement('div');
+    div.className = `station ${st}`;
+    div.style.left = (pos.x+20) + "px";
+    div.style.top = pos.y + "px";
+    div.tabIndex = 0;
+    div.setAttribute('role','button');
+    div.setAttribute('aria-label', `${t.title}，${st==='done'?'已掌握':st==='current'?'進行中':'未開始'}`);
+
+    div.innerHTML = `
+      <div class="era-label">${t.era}</div>
+      <div class="node-circle">${st==='done' ? '<span class="node-check">✓</span>' : (i+1)}</div>
+      <div class="station-name serif">${t.title}</div>
+      <div class="station-author">${t.author}</div>
+      <div class="station-stars">${starString(masteryStars(t.id))}</div>
+    `;
+    div.addEventListener('click', ()=> openModal(t.id));
+    div.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); openModal(t.id); }});
+    riverContainer.appendChild(div);
+  });
+
+  riverSvg.setAttribute('width', startX + (N-1)*spacing + 200);
+  riverContainer.style.minWidth = (startX + (N-1)*spacing + 220) + "px";
+}
+
+/* ============================================================
+   STATS / PROGRESS UI
+   ============================================================ */
+function updateStatsUI(){
+  const doneCount = TEXTS.filter(t => masteryStars(t.id) >= 3).length;
+  document.getElementById('progressText').textContent = `${doneCount} / ${N} 篇已掌握`;
+  document.getElementById('progressFill').style.width = `${(doneCount/N)*100}%`;
+  document.getElementById('statStreak').textContent = state.streak || 0;
+  const totalStars = TEXTS.reduce((s,t)=> s+masteryStars(t.id), 0);
+  document.getElementById('statStars').textContent = totalStars;
+  document.getElementById('statGames').textContent = state.gamesDone || 0;
+
+  let best = "—";
+  let bestVal = -1;
+  TEXTS.forEach(t=>{
+    const m = masteryStars(t.id);
+    if(m > bestVal){ bestVal = m; best = t.title; }
+  });
+  document.getElementById('statBest').textContent = bestVal > 0 ? best : "—";
+}
+
+function showToast(msg){
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=> toast.classList.remove('show'), 2200);
+}
+
+function bumpMastery(id, amount){
+  const cur = masteryStars(id);
+  const next = Math.max(0, Math.min(3, cur + amount));
+  if(next !== cur){
+    state.mastery[id] = next;
+    saveState();
+    renderRiver();
+    updateStatsUI();
+    if(next > cur) showToast(`★ 掌握度提升！「${TEXTS.find(t=>t.id===id).title}」現為 ${next} 星`);
+  }
+}
+
+/* ============================================================
+   MODAL + GAMES
+   ============================================================ */
+const modalOverlay = document.getElementById('modalOverlay');
+const modalClose = document.getElementById('modalClose');
+let currentText = null;
+
+function openModal(id){
+  currentText = TEXTS.find(t=>t.id===id);
+  document.getElementById('modalEra').textContent = currentText.era;
+  document.getElementById('modalTitle').textContent = currentText.title;
+  document.getElementById('modalAuthor').textContent = currentText.author;
+  document.getElementById('modalStars').textContent = starString(masteryStars(id));
+
+  renderTabs();
+  renderGamePanels();
+  modalOverlay.classList.add('open');
+}
+function closeModal(){
+  modalOverlay.classList.remove('open');
+  currentText = null;
+}
+modalClose.addEventListener('click', closeModal);
+modalOverlay.addEventListener('click', (e)=>{ if(e.target === modalOverlay) closeModal(); });
+document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape' && modalOverlay.classList.contains('open')) closeModal(); });
+
+const GAME_DEFS = [
+  {key:'flash', label:'背誦快閃卡'},
+  {key:'fill', label:'文常填空'},
+  {key:'quiz', label:'理解問答'},
+  {key:'match', label:'配對遊戲'},
+];
+
+function renderTabs(){
+  const wrap = document.getElementById('gameTabs');
+  wrap.innerHTML = '';
+  GAME_DEFS.forEach((g, i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'game-tab' + (i===0 ? ' active':'');
+    btn.textContent = g.label;
+    btn.dataset.key = g.key;
+    btn.addEventListener('click', ()=> switchTab(g.key));
+    wrap.appendChild(btn);
+  });
+}
+
+function switchTab(key){
+  document.querySelectorAll('.game-tab').forEach(b=> b.classList.toggle('active', b.dataset.key===key));
+  document.querySelectorAll('.game-panel').forEach(p=> p.classList.toggle('active', p.dataset.key===key));
+}
+
+function renderGamePanels(){
+  const wrap = document.getElementById('gamePanelsWrap');
+  wrap.innerHTML = '';
+  GAME_DEFS.forEach((g,i)=>{
+    const panel = document.createElement('div');
+    panel.className = 'game-panel' + (i===0?' active':'');
+    panel.dataset.key = g.key;
+    wrap.appendChild(panel);
+  });
+  buildFlashGame();
+  buildFillGame();
+  buildQuizGame();
+  buildMatchGame();
+}
+
+function getPanel(key){
+  return document.querySelector(`.game-panel[data-key="${key}"]`);
+}
+
+/* ---------- 1. FLASHCARD GAME ---------- */
+function buildFlashGame(){
+  const panel = getPanel('flash');
+  const cards = shuffle([...currentText.flash]);
+  let idx = 0;
+  let knownCount = 0;
+
+  function render(){
+    if(idx >= cards.length){
+      panel.innerHTML = doneBanner(`完成快閃卡！熟記 ${knownCount} / ${cards.length} 題`);
+      bindDoneBtn(panel, ()=> buildFlashGame());
+      onGameFinish('flash');
+      return;
+    }
+    const [q,a] = cards[idx];
+    panel.innerHTML = `
+      <div class="flash-area">
+        <div class="flash-progress">第 ${idx+1} / ${cards.length} 張</div>
+        <div class="flashcard" id="fcCard">
+          <div class="question">${q}</div>
+          <div class="answer">${a}</div>
+        </div>
+        <div class="flash-hint">點擊卡片查看答案</div>
+        <div class="flash-controls">
+          <button class="flash-btn again" id="fcAgain">😵 未記熟</button>
+          <button class="flash-btn know" id="fcKnow">✅ 我記得！</button>
+        </div>
+      </div>
+    `;
+    const card = panel.querySelector('#fcCard');
+    card.addEventListener('click', ()=> card.classList.toggle('flipped'));
+    panel.querySelector('#fcKnow').addEventListener('click', ()=>{ knownCount++; idx++; render(); });
+    panel.querySelector('#fcAgain').addEventListener('click', ()=>{ idx++; render(); });
+  }
+  render();
+}
+
+/* ---------- 2. FILL IN THE BLANK GAME ---------- */
+function buildFillGame(){
+  const panel = getPanel('fill');
+  const items = shuffle([...currentText.fill]);
+  let idx = 0;
+  let correctCount = 0;
+
+  function render(){
+    if(idx >= items.length){
+      panel.innerHTML = doneBanner(`完成文常填空！答對 ${correctCount} / ${items.length} 題`);
+      bindDoneBtn(panel, ()=> buildFillGame());
+      onGameFinish('fill');
+      return;
+    }
+    const [sentence, answer] = items[idx];
+    const displaySentence = sentence.replace('____', `<input type="text" class="fb-input" id="fbInput" autocomplete="off" />`);
+    panel.innerHTML = `
+      <div class="quiz-progress">第 ${idx+1} / ${items.length} 題</div>
+      <div class="fb-sentence serif">${displaySentence}</div>
+      <div class="fb-actions">
+        <button class="flash-btn" id="fbCheck">核對答案</button>
+        <button class="flash-btn" id="fbNext" style="display:none;">下一題 →</button>
+      </div>
+      <div class="fb-feedback" id="fbFeedback"></div>
+    `;
+    const input = panel.querySelector('#fbInput');
+    input.focus();
+    const checkBtn = panel.querySelector('#fbCheck');
+    const nextBtn = panel.querySelector('#fbNext');
+    const feedback = panel.querySelector('#fbFeedback');
+
+    function doCheck(){
+      const val = input.value.trim();
+      const isCorrect = val === answer;
+      input.classList.add(isCorrect ? 'correct' : 'wrong');
+      input.disabled = true;
+      if(isCorrect){
+        correctCount++;
+        feedback.textContent = "答對了！";
+        feedback.className = "fb-feedback ok";
+      } else {
+        feedback.textContent = `正確答案：${answer}`;
+        feedback.className = "fb-feedback bad";
+      }
+      checkBtn.style.display = 'none';
+      nextBtn.style.display = 'inline-block';
+    }
+    checkBtn.addEventListener('click', doCheck);
+    input.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') doCheck(); });
+    nextBtn.addEventListener('click', ()=>{ idx++; render(); });
+  }
+  render();
+}
+
+/* ---------- 3. MULTIPLE CHOICE QUIZ ---------- */
+function buildQuizGame(){
+  const panel = getPanel('quiz');
+  const items = shuffle([...currentText.quiz]);
+  let idx = 0;
+  let correctCount = 0;
+
+  function render(){
+    if(idx >= items.length){
+      panel.innerHTML = doneBanner(`完成理解問答！答對 ${correctCount} / ${items.length} 題`);
+      bindDoneBtn(panel, ()=> buildQuizGame());
+      onGameFinish('quiz');
+      return;
+    }
+    const item = items[idx];
+    panel.innerHTML = `
+      <div class="quiz-progress">第 ${idx+1} / ${items.length} 題</div>
+      <div class="quiz-q">${item.q}</div>
+      <div class="quiz-options" id="quizOpts"></div>
+      <div class="quiz-explain" id="quizExplain">${item.explain}</div>
+      <div class="quiz-next" id="quizNextWrap" style="display:none;">
+        <button class="flash-btn" id="quizNext">下一題 →</button>
+      </div>
+    `;
+    const optsWrap = panel.querySelector('#quizOpts');
+    item.opts.forEach((opt, oi)=>{
+      const b = document.createElement('button');
+      b.className = 'quiz-opt';
+      b.textContent = opt;
+      b.addEventListener('click', ()=>{
+        if(b.disabled) return;
+        const allBtns = optsWrap.querySelectorAll('.quiz-opt');
+        allBtns.forEach(x=> x.disabled = true);
+        if(oi === item.correct){
+          b.classList.add('correct');
+          correctCount++;
+        } else {
+          b.classList.add('wrong');
+          allBtns[item.correct].classList.add('correct');
+        }
+        panel.querySelector('#quizExplain').classList.add('show');
+        panel.querySelector('#quizNextWrap').style.display = 'block';
+      });
+      optsWrap.appendChild(b);
+    });
+    panel.querySelector('#quizNext').addEventListener('click', ()=>{ idx++; render(); });
+  }
+  render();
+}
+
+/* ---------- 4. MATCHING GAME ---------- */
+function buildMatchGame(){
+  const panel = getPanel('match');
+  const pairs = currentText.match;
+  const leftItems = pairs.map((p,i)=>({text:p[0], pairId:i}));
+  const rightItems = shuffle(pairs.map((p,i)=>({text:p[1], pairId:i})));
+  const leftShuffled = shuffle([...leftItems]);
+
+  let selectedLeft = null;
+  let selectedRight = null;
+  let matchedCount = 0;
+
+  panel.innerHTML = `
+    <div class="quiz-progress">配對相應的句子（共 ${pairs.length} 組）</div>
+    <div class="match-grid">
+      <div>
+        <div class="match-col-title">上句</div>
+        <div id="matchLeft"></div>
+      </div>
+      <div>
+        <div class="match-col-title">下句 / 對應內容</div>
+        <div id="matchRight"></div>
+      </div>
+    </div>
+  `;
+  const leftWrap = panel.querySelector('#matchLeft');
+  const rightWrap = panel.querySelector('#matchRight');
+
+  leftShuffled.forEach(item=>{
+    const div = document.createElement('div');
+    div.className = 'match-item';
+    div.textContent = item.text;
+    div.dataset.pairId = item.pairId;
+    div.dataset.side = 'left';
+    div.addEventListener('click', ()=> handleSelect(div));
+    leftWrap.appendChild(div);
+  });
+  rightItems.forEach(item=>{
+    const div = document.createElement('div');
+    div.className = 'match-item';
+    div.textContent = item.text;
+    div.dataset.pairId = item.pairId;
+    div.dataset.side = 'right';
+    div.addEventListener('click', ()=> handleSelect(div));
+    rightWrap.appendChild(div);
+  });
+
+  function handleSelect(div){
+    if(div.classList.contains('matched')) return;
+    if(div.dataset.side === 'left'){
+      if(selectedLeft) selectedLeft.classList.remove('selected');
+      selectedLeft = div;
+      div.classList.add('selected');
+    } else {
+      if(selectedRight) selectedRight.classList.remove('selected');
+      selectedRight = div;
+      div.classList.add('selected');
+    }
+    if(selectedLeft && selectedRight){
+      if(selectedLeft.dataset.pairId === selectedRight.dataset.pairId){
+        selectedLeft.classList.remove('selected');
+        selectedRight.classList.remove('selected');
+        selectedLeft.classList.add('matched');
+        selectedRight.classList.add('matched');
+        matchedCount++;
+        selectedLeft = null;
+        selectedRight = null;
+        if(matchedCount === pairs.length){
+          setTimeout(()=>{
+            panel.innerHTML = doneBanner(`完成配對遊戲！全部 ${pairs.length} 組配對正確`);
+            bindDoneBtn(panel, ()=> buildMatchGame());
+            onGameFinish('match');
+          }, 500);
+        }
+      } else {
+        const sl = selectedLeft, sr = selectedRight;
+        sl.classList.add('shake'); sr.classList.add('shake');
+        setTimeout(()=>{
+          sl.classList.remove('shake','selected');
+          sr.classList.remove('shake','selected');
+        }, 350);
+        selectedLeft = null;
+        selectedRight = null;
+      }
+    }
+  }
+}
+
+/* ---------- shared helpers ---------- */
+function doneBanner(msg){
+  return `
+    <div class="game-done-banner">
+      <div class="big-check">🎉</div>
+      <p>${msg}</p>
+      <button id="bannerRetry">再玩一次</button>
+    </div>
+  `;
+}
+function bindDoneBtn(panel, fn){
+  panel.querySelector('#bannerRetry').addEventListener('click', fn);
+}
+
+let finishedThisSession = new Set();
+function onGameFinish(gameKey){
+  const sessionKey = currentText.id + ':' + gameKey;
+  if(!finishedThisSession.has(sessionKey)){
+    finishedThisSession.add(sessionKey);
+    state.gamesDone = (state.gamesDone||0) + 1;
+    bumpMastery(currentText.id, 1);
+    saveState();
+    updateStatsUI();
+    document.getElementById('modalStars').textContent = starString(masteryStars(currentText.id));
+  }
+}
+
+function shuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+renderRiver();
+updateStatsUI();
+</script>
+
+</body>
+</html>
